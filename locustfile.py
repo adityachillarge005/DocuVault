@@ -1,5 +1,8 @@
 
 import os
+from dotenv import load_dotenv
+
+load_dotenv()
 
 from locust import HttpUser, task, between
 
@@ -10,8 +13,8 @@ class DocuVaultUser(HttpUser):
 
     def on_start(self):
         # Test employee credentials
-        username = "aditya"
-        password = '***REMOVED***'
+        username = os.getenv("LOCUST_USERNAME")
+        password = os.getenv("LOCUST_PASSWORD")
 
         response = self.client.post(
             "/api/auth/login/",
