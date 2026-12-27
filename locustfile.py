@@ -1,10 +1,9 @@
 
 import os
 from dotenv import load_dotenv
+from locust import HttpUser, task, between
 
 load_dotenv()
-
-from locust import HttpUser, task, between
 
 
 class DocuVaultUser(HttpUser):
@@ -12,9 +11,14 @@ class DocuVaultUser(HttpUser):
     wait_time = between(1, 3)
 
     def on_start(self):
-        # Test employee credentials
+        # Load test employee credentials from .env
         username = os.getenv("LOCUST_USERNAME")
         password = os.getenv("LOCUST_PASSWORD")
+
+        if not username or not password:
+            raise RuntimeError(
+                "LOCUST_USERNAME and LOCUST_PASSWORD must be set in .env"
+            )
 
         response = self.client.post(
             "/api/auth/login/",
