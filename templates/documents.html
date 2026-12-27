@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Documents | DocuVault{% endblock %}
+{% block page_id %}documents{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Documents</h1>
+    <p class="page-subtitle">Browse, filter, sort, and run PostgreSQL full-text search across uploaded documents.</p>
+  </div>
+  <div class="page-actions">
+    <a href="/documents/upload/" class="btn btn-primary">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      <span>Upload Document</span>
+    </a>
+  </div>
+</div>
+
+<div id="documents-alert"></div>
+
+<div class="card">
+  <!-- Filter & Search Toolbar -->
+  <form id="documents-filter-form" class="filter-bar">
+    <div class="filter-search-wrap">
+      <div class="input-with-icon" style="flex:1;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input
+          type="search"
+          id="docs-search-input"
+          class="input"
+          placeholder="Search by title or description..."
+          aria-label="Search documents"
+        >
+      </div>
+      <div class="search-mode-toggle" role="group" aria-label="Search mode">
+        <button type="button" class="search-mode-btn active" data-search-mode="search" title="Search titles and descriptions">Metadata</button>
+        <button type="button" class="search-mode-btn" data-search-mode="fulltext" title="PostgreSQL full-text search inside document content">Full-Text</button>
+      </div>
+    </div>
+
+    <select id="docs-category-filter" class="select filter-select" aria-label="Filter by category">
+      <option value="">All categories</option>
+    </select>
+
+    <select id="docs-type-filter" class="select filter-select" aria-label="Filter by file type">
+      <option value="">All file types</option>
+      <option value="PDF">PDF</option>
+      <option value="DOCX">DOCX</option>
+      <option value="TEXT">TXT</option>
+    </select>
+
+    <select id="docs-ordering" class="select filter-select" aria-label="Sort documents">
+      <option value="-created_at">Newest first</option>
+      <option value="created_at">Oldest first</option>
+      <option value="-updated_at">Recently updated</option>
+      <option value="title">Title (A–Z)</option>
+      <option value="-title">Title (Z–A)</option>
+    </select>
+
+    <button type="submit" class="btn btn-secondary">Apply</button>
+    <button type="button" id="docs-reset-btn" class="btn btn-ghost">Reset</button>
+  </form>
+
+  <!-- Active Full-Text Note -->
+  <div id="fulltext-banner" class="hidden" style="padding:10px 20px;background:var(--brand-50);border-bottom:1px solid var(--brand-100);font-size:var(--text-xs);color:var(--brand-700);">
+    Showing PostgreSQL full-text search matches ranked by content relevance.
+  </div>
+
+  <!-- Documents Table -->
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Document</th>
+          <th>Category</th>
+          <th>Owner</th>
+          <th>Created</th>
+          <th>Updated</th>
+          <th class="text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="documents-tbody"></tbody>
+    </table>
+  </div>
+
+  <!-- Pagination Footer -->
+  <div class="card-footer">
+    <div class="pagination w-full">
+      <div class="flex items-center gap-3 flex-wrap">
+        <span id="pagination-info" class="pagination-info">Loading documents...</span>
+        <select id="docs-page-size" class="select" style="width:auto;height:30px;font-size:var(--text-xs);padding:0 8px;" aria-label="Items per page">
+          <option value="10">10 / page</option>
+          <option value="20">20 / page</option>
+          <option value="50">50 / page</option>
+        </select>
+      </div>
+      <div class="pagination-controls">
+        <button type="button" id="page-prev-btn" class="btn btn-secondary btn-sm" disabled>&larr; Previous</button>
+        <span id="page-indicator" class="text-xs font-medium text-secondary" style="padding:0 6px;">Page 1</span>
+        <button type="button" id="page-next-btn" class="btn btn-secondary btn-sm" disabled>Next &rarr;</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/pages/documents.js' %}"></script>
+{% endblock %}

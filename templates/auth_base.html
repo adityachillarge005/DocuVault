@@ -1,0 +1,87 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}DocuVault{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
+  <link rel="stylesheet" href="{% static 'css/layout.css' %}">
+  <link rel="stylesheet" href="{% static 'css/pages.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body data-page="{% block page_id %}{% endblock %}">
+  <div class="auth-page">
+    <aside class="auth-aside">
+      <a href="/login/" class="flex items-center gap-3" style="color:var(--text-primary);width:fit-content;">
+        <span class="brand-mark">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <path d="M10 13l2 2 4-4"/>
+          </svg>
+        </span>
+        <span>
+          <span class="brand-name" style="font-size:1.125rem;">DocuVault</span>
+          <span class="brand-sub">Document Management Platform</span>
+        </span>
+      </a>
+
+      <div class="auth-aside-content">
+        <h1>Centralize, version, and retrieve internal documents fast.</h1>
+        <p>
+          A secure workspace powered by PostgreSQL full-text search, automatic text extraction,
+          version history, and real-time usage analytics.
+        </p>
+
+        <ul class="auth-feature-list">
+          <li class="auth-feature-item">
+            <span class="auth-feature-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            </span>
+            <div>
+              <div class="auth-feature-title">PostgreSQL Full-Text Search</div>
+              <div class="auth-feature-desc">Search inside PDF, DOCX, and TXT document content ranked by relevance.</div>
+            </div>
+          </li>
+          <li class="auth-feature-item">
+            <span class="auth-feature-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+            </span>
+            <div>
+              <div class="auth-feature-title">Complete Version History</div>
+              <div class="auth-feature-desc">Upload new revisions without overwriting previous files and download any version.</div>
+            </div>
+          </li>
+          <li class="auth-feature-item">
+            <span class="auth-feature-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </span>
+            <div>
+              <div class="auth-feature-title">Role-Based Access & Audit Logs</div>
+              <div class="auth-feature-desc">Employee and Admin permissions backed by JWT auth and view/download logging.</div>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <div class="text-xs text-muted">
+        DocuVault &middot; Internal Knowledge &amp; Document Repository
+      </div>
+    </aside>
+
+    <main class="auth-main">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  <div id="modal-root"></div>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="{% static 'js/api.js' %}"></script>
+  <script src="{% static 'js/ui.js' %}"></script>
+  <script src="{% static 'js/auth.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

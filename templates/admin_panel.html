@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Admin Panel | DocuVault{% endblock %}
+{% block page_id %}admin-panel{% endblock %}
+
+{% block content %}
+<!-- Access Restricted View (shown if non-admin visits /admin-panel/) -->
+<div id="admin-restricted" class="card restricted-panel hidden">
+  <div class="empty-state-icon" style="background:var(--danger-50);color:var(--danger-600);margin:0 auto var(--space-4);">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="9" y1="9" x2="15" y2="15"/><line x1="15" y1="9" x2="9" y2="15"/></svg>
+  </div>
+  <h2 class="mb-2">Administrator Access Required</h2>
+  <p class="text-sm text-muted mb-6">
+    Audit logs and administrative operations are restricted to Admin accounts. The backend API enforces this permission independently.
+  </p>
+  <a href="/dashboard/" class="btn btn-primary">Return to Dashboard</a>
+</div>
+
+<!-- Admin Workspace Content -->
+<div id="admin-workspace" class="hidden">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Admin Panel</h1>
+      <p class="page-subtitle">Monitor document access audit logs and manage administrative taxonomy.</p>
+    </div>
+    <div class="page-actions">
+      <a href="/categories/" class="btn btn-secondary">Manage Categories</a>
+      <a href="/tags/" class="btn btn-secondary">Manage Tags</a>
+      <a href="/admin/" target="_blank" rel="noopener" class="btn btn-secondary">Django Admin</a>
+    </div>
+  </div>
+
+  <div id="admin-alert"></div>
+
+  <!-- Admin Summary KPIs -->
+  <section class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-card-top">
+        <span class="stat-label">Total Audit Events</span>
+        <span class="stat-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </span>
+      </div>
+      <div class="stat-value" id="adm-total-logs">—</div>
+      <div class="stat-meta">View &amp; download records</div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-card-top">
+        <span class="stat-label">View Events</span>
+        <span class="stat-icon is-warning">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+        </span>
+      </div>
+      <div class="stat-value" id="adm-view-logs">—</div>
+      <div class="stat-meta">Document detail retrievals</div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-card-top">
+        <span class="stat-label">Download Events</span>
+        <span class="stat-icon is-success">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </span>
+      </div>
+      <div class="stat-value" id="adm-download-logs">—</div>
+      <div class="stat-meta">Version file downloads</div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-card-top">
+        <span class="stat-label">Taxonomy Items</span>
+        <span class="stat-icon is-neutral">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg>
+        </span>
+      </div>
+      <div class="stat-value" id="adm-taxonomy-count">—</div>
+      <div class="stat-meta" id="adm-taxonomy-meta">Categories &amp; tags</div>
+    </div>
+  </section>
+
+  <!-- Access Audit Logs Table -->
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Document Access Audit Log</h2>
+        <p class="card-subtitle">Complete history retrieved from <code>/api/accesslog/</code> ordered newest first.</p>
+      </div>
+      <button type="button" id="adm-refresh-logs" class="btn btn-secondary btn-sm">Refresh Logs</button>
+    </div>
+
+    <div class="filter-bar">
+      <div class="input-with-icon" style="flex:1;min-width:220px;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="search" id="adm-log-search" class="input" placeholder="Filter by document title, IP, user ID, or agent...">
+      </div>
+
+      <select id="adm-action-filter" class="select filter-select" aria-label="Filter by action">
+        <option value="">All actions</option>
+        <option value="VIEW">VIEW</option>
+        <option value="DOWNLOAD">DOWNLOAD</option>
+      </select>
+
+      <select id="adm-status-filter" class="select filter-select" aria-label="Filter by HTTP status">
+        <option value="">All status codes</option>
+        <option value="200">200 OK</option>
+        <option value="error">Non-200</option>
+      </select>
+    </div>
+
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Timestamp</th>
+            <th>Action</th>
+            <th>Document</th>
+            <th>User</th>
+            <th>Status</th>
+            <th>IP Address</th>
+            <th>Details</th>
+          </tr>
+        </thead>
+        <tbody id="adm-logs-tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="card-footer">
+      <div class="pagination w-full">
+        <span id="adm-pagination-info" class="pagination-info">—</span>
+        <div class="pagination-controls">
+          <button type="button" id="adm-prev-btn" class="btn btn-secondary btn-sm" disabled>&larr; Previous</button>
+          <span id="adm-page-indicator" class="text-xs font-medium text-secondary" style="padding:0 6px;">Page 1</span>
+          <button type="button" id="adm-next-btn" class="btn btn-secondary btn-sm" disabled>Next &rarr;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/pages/admin_panel.js' %}"></script>
+{% endblock %}

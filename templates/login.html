@@ -1,35 +1,53 @@
-
+{% extends "auth_base.html" %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DocuVault | Login</title>
-    <link rel="stylesheet" href="{% static 'css/style.css' %}">
-</head>
-<body>
 
-    <main>
-        <h1>DocuVault</h1>
-        <h2>Login</h2>
+{% block title %}Sign in | DocuVault{% endblock %}
+{% block page_id %}login{% endblock %}
 
-        <form id="login-form">
-            <div>
-                <label for="username">Username</label>
-                <input type="text" id="username" name="username" required>
-            </div>
+{% block content %}
+<div class="auth-card">
+  <div class="auth-card-header">
+    <h2>Welcome back</h2>
+    <p>Sign in to your DocuVault workspace to manage and retrieve documents.</p>
+  </div>
 
-            <div>
-                <label for="password">Password</label>
-                <input type="password" id="password" name="password" required>
-            </div>
+  <div id="login-alert"></div>
 
-            <button type="submit">Login</button>
-            <p id="message"></p>
-        </form>
-    </main>
+  <form id="login-form" novalidate>
+    <div class="form-group">
+      <label class="form-label" for="username">Username</label>
+      <input
+        type="text"
+        id="username"
+        name="username"
+        class="input"
+        placeholder="Enter your username"
+        autocomplete="username"
+        required
+        autofocus
+      >
+    </div>
 
-    <script src="{% static 'js/auth.js' %}"></script>
-</body>
-</html>
+    <div class="form-group">
+      <label class="form-label" for="password">Password</label>
+      <input
+        type="password"
+        id="password"
+        name="password"
+        class="input"
+        placeholder="Enter your password"
+        autocomplete="current-password"
+        required
+      >
+    </div>
+
+    <button type="submit" id="login-submit" class="btn btn-primary w-full btn-lg mt-2">
+      Sign in
+    </button>
+  </form>
+
+  <div class="auth-footer">
+    New employee? <a href="/register/" class="font-medium">Create an account</a>
+  </div>
+</div>
+{% endblock %}

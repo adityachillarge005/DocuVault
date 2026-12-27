@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Document Details | DocuVault{% endblock %}
+{% block page_id %}document-detail{% endblock %}
+
+{% block content %}
+<div class="breadcrumb">
+  <a href="/documents/">Documents</a>
+  <span>/</span>
+  <span id="breadcrumb-title">Loading...</span>
+</div>
+
+<div id="detail-alert"></div>
+
+<div id="detail-loading" class="card">
+  <div class="page-loading">
+    <span class="spinner spinner-lg"></span>
+    <span class="text-sm text-muted">Loading document details...</span>
+  </div>
+</div>
+
+<div id="detail-content" class="hidden" data-doc-id="{{ id }}">
+  <div class="page-header">
+    <div style="min-width:0;flex:1;">
+      <div class="flex items-center gap-3 flex-wrap">
+        <h1 class="page-title" id="doc-title">—</h1>
+        <span id="doc-category-badge" class="badge badge-brand">—</span>
+      </div>
+      <p class="page-subtitle" id="doc-description">—</p>
+    </div>
+    <div class="page-actions">
+      <button type="button" id="btn-download-latest" class="btn btn-primary" disabled>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>Download Latest</span>
+      </button>
+      <button type="button" id="btn-upload-version" class="btn btn-secondary hidden">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <span>New Version</span>
+      </button>
+      <button type="button" id="btn-delete-doc" class="btn btn-danger-outline hidden">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        <span>Delete</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="grid-sidebar-right">
+    <!-- Left Column: Version History -->
+    <div class="flex-col gap-5">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Version History</h2>
+            <p class="card-subtitle">All revisions stored for this document. Downloads are logged automatically.</p>
+          </div>
+          <span id="version-count-badge" class="badge badge-neutral">0 versions</span>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Version</th>
+                <th>File</th>
+                <th>Type</th>
+                <th>Size</th>
+                <th>Uploaded</th>
+                <th class="text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="versions-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Extracted Text Preview -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Indexed Text Preview</h2>
+            <p class="card-subtitle" id="preview-version-label">Extracted text used for PostgreSQL full-text search</p>
+          </div>
+        </div>
+        <div class="card-body">
+          <div id="extracted-text-preview" class="extracted-text-box">Select a version to inspect its extracted text.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Metadata + Tags -->
+    <div class="flex-col gap-5">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Metadata</h2>
+        </div>
+        <div class="card-body">
+          <div class="meta-list">
+            <div class="meta-row">
+              <span class="meta-label">Document ID</span>
+              <span class="meta-value text-mono" id="meta-id">—</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label">Category</span>
+              <span class="meta-value" id="meta-category">—</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label">Uploaded By</span>
+              <span class="meta-value" id="meta-owner">—</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label">Created</span>
+              <span class="meta-value" id="meta-created">—</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label">Last Updated</span>
+              <span class="meta-value" id="meta-updated">—</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label">Latest Version</span>
+              <span class="meta-value" id="meta-latest-version">—</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Tags</h2>
+          <button type="button" id="btn-manage-tags" class="btn btn-secondary btn-sm hidden">
+            Assign Tags
+          </button>
+        </div>
+        <div class="card-body">
+          <div id="doc-tags-container" class="flex flex-wrap gap-2">
+            <span class="text-xs text-muted">Loading tags...</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/pages/document_detail.js' %}"></script>
+{% endblock %}
