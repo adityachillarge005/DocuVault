@@ -140,6 +140,146 @@ DocuVault/
 
 ---
 
+## Load Testing & Performance Evaluation
+
+### 1. Load Testing Overview
+
+DocuVault's REST API was evaluated with **Locust `2.48.0`** against the local Django development server backed by PostgreSQL. Three test runs were executed at **10, 25, and 50 concurrent simulated users**, exercising JWT authentication, document listing, metadata search, document retrieval, version download, and analytics summary endpoints.
+
+> **Scope note:** All recorded runs were executed against the local development server (`http://127.0.0.1:8000`). These figures represent an initial local evaluation of API responsiveness and request reliability — **not** a production deployment benchmark or proof of unlimited scalability.
+
+### 2. Testing Objectives
+
+1. Evaluate API responsiveness under concurrent authenticated requests.
+2. Observe how average response time changes as simulated concurrency increases from 10 to 50 users.
+3. Verify request processing reliability under concurrent load.
+4. Check whether the API produces failed requests across the tested workloads.
+5. Exercise core document management, file download, and analytics summary endpoints together.
+
+### 3. Testing Environment and Configuration
+
+| Parameter | Recorded Configuration |
+| :--- | :--- |
+| **Load testing tool** | Locust `2.48.0` |
+| **Application framework** | Django REST Framework |
+| **Database** | PostgreSQL |
+| **Authentication** | JWT (Bearer access token) |
+| **Base URL** | `http://127.0.0.1:8000` |
+| **Environment** | Local development |
+| **Simulated concurrent users** | `10`, `25`, and `50` |
+| **Wait time between tasks** | `1–3` seconds (`between(1, 3)`) |
+| **Maximum tested concurrency** | `50` users |
+
+*Hardware specifications (CPU/RAM), operating system details, database tuning parameters, Locust spawn rate, and test durations were not recorded and are intentionally omitted.*
+
+### 4. API Endpoints Tested
+
+The Locust workload (`locustfile.py`) exercised the following six endpoints:
+
+| Method & Endpoint | Locust Task Name | Weight | Purpose |
+| :--- | :--- | :---: | :--- |
+| `POST /api/auth/login/` | `Login` | `on_start` | Obtain JWT access token once per simulated user |
+| `GET /api/documents/` | `List Documents` | `40%` | Retrieve active documents list |
+| `GET /api/documents/?search=report` | `Search Documents` | `25%` | Filter documents by metadata keyword |
+| `GET /api/documents/4/` | `View Document` | `15%` | Retrieve single document metadata |
+| `GET /api/documents/4/versions/1/download/` | `Download Document` | `10%` | Stream and download a specific document version |
+| `GET /api/analytics/summary/` | `Analytics Summary` | `10%` | Compute and return active document count |
+
+*(Weights reflect `@task(...)` definitions in [locustfile.py](locustfile.py). No other endpoints were claimed in this workload.)*
+
+### 5. Load Testing Scenarios
+
+1. **Scenario 1 — User Authentication (`POST /api/auth/login/`):** Each simulated user loads credentials from `.env` (`LOCUST_USERNAME`, `LOCUST_PASSWORD`), authenticates once in `on_start()`, and attaches the returned JWT access token as a `Bearer` header for all subsequent requests.
+2. **Scenario 2 — Document Listing (`GET /api/documents/`):** Retrieves the list of active documents to exercise authenticated database retrieval and serialization.
+3. **Scenario 3 — Document Search (`GET /api/documents/?search=...`):** Runs metadata search queries (`search=report`) across document titles and descriptions to evaluate search responsiveness under concurrency.
+4. **Scenario 4 — Document Retrieval (`GET /api/documents/{id}/`):** Fetches an individual document's metadata record (targeted `/api/documents/4/` in the test script).
+5. **Scenario 5 — Document Version Download (`GET /api/documents/{id}/versions/{version_id}/download/`):** Streams a stored document version (`/api/documents/4/versions/1/download/`) to exercise version lookup and file-download handling.
+6. **Scenario 6 — Analytics Summary (`GET /api/analytics/summary/`):** Retrieves the active document summary count to exercise database aggregation queries.
+
+```bash
+# Run Locust against the local development server
+# Requires LOCUST_USERNAME and LOCUST_PASSWORD in .env
+locust -f locustfile.py --host=http://127.0.0.1:8000
+```
+
+### 6. Test Results
+
+| Metric | Test 1 | Test 2 | Test 3 |
+| :--- | ---: | ---: | ---: |
+| **Concurrent users** | 10 | 25 | 50 |
+| **Total requests** | 1,080 | 1,352 | 2,106 |
+| **Average response time** | 70.38 ms | 84.15 ms | 93.83 ms |
+| **Failed requests** | 0 | 0 | 0 |
+
+#### Test 1 — 10 Concurrent Users
+- **Simulated users:** 10
+- **Total requests:** 1,080
+- **Average response time:** 70.38 ms
+- **Failed requests:** 0
+- **Observation:** Processed 1,080 requests with zero recorded failures and an average response time of 70.38 ms.
+
+#### Test 2 — 25 Concurrent Users
+- **Simulated users:** 25
+- **Total requests:** 1,352
+- **Average response time:** 84.15 ms
+- **Failed requests:** 0
+- **Observation:** Processed 1,352 requests with zero recorded failures; average response time increased to 84.15 ms as concurrency grew to 25 users.
+
+#### Test 3 — 50 Concurrent Users
+- **Simulated users:** 50
+- **Total requests:** 2,106
+- **Average response time:** 93.83 ms
+- **Failed requests:** 0
+- **Observation:** At the maximum tested concurrency of 50 simulated users, the API processed 2,106 requests with zero recorded failures and an average response time of 93.83 ms.
+
+### 7. Performance Comparison Charts
+
+#### Average Response Time (ms)
+
+```mermaid
+xychart-beta
+    title "Average Response Time by Concurrent Users (ms)"
+    x-axis ["10 Users", "25 Users", "50 Users"]
+    y-axis "Response Time (ms)" 0 --> 120
+    bar [70.38, 84.15, 93.83]
+    line [70.38, 84.15, 93.83]
+```
+
+#### Total Requests Processed
+
+```mermaid
+xychart-beta
+    title "Total Requests Processed by Concurrent Users"
+    x-axis ["10 Users", "25 Users", "50 Users"]
+    y-axis "Total Requests" 0 --> 2400
+    bar [1080, 1352, 2106]
+```
+
+### 8. Performance Analysis
+
+1. The application processed requests across all three tested concurrency levels (`10`, `25`, and `50` simulated users).
+2. Average response time increased gradually from **70.38 ms** (10 users) to **84.15 ms** (25 users) and **93.83 ms** (50 users).
+3. **Zero failed requests** were recorded in any of the three test runs.
+4. The highest tested workload was **50 concurrent simulated users**, handling **2,106 total requests**.
+5. These results provide an initial baseline for API responsiveness and reliability under local development conditions.
+
+### 9. Key Findings
+
+- **Maximum tested concurrency:** 50 concurrent simulated users
+- **Total requests (50-user test):** 2,106 requests
+- **Average response time (50-user test):** 93.83 ms
+- **Failed requests across all 3 runs:** 0
+- **Sub-100 ms average latency:** Average response time remained below `100 ms` across all three recorded local tests.
+
+### 10. Testing Limitations
+
+- Tests were executed against the **local Django development server**, not a production deployment (Gunicorn/WSGI, cloud networking, or reverse proxy).
+- Only up to **50 concurrent simulated users** were tested.
+- Production results will differ based on server hardware, network latency, worker count, and PostgreSQL configuration.
+- The recorded test summaries do **not** include P95/P99 tail latency, exact test duration, Locust spawn rate, CPU/memory utilization, or database query execution statistics (e.g., `EXPLAIN ANALYZE`).
+
+---
+
 ## Local Setup
 
 ### 1. Clone the repository
