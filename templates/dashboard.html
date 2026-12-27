@@ -8,12 +8,12 @@
 <div class="page-header">
   <div>
     <h1 class="page-title" id="dashboard-greeting">Dashboard</h1>
-    <p class="page-subtitle">Overview of document activity, library growth, and recent uploads.</p>
+    <p class="page-subtitle">Retrieve recent files and review workspace document activity.</p>
   </div>
   <div class="page-actions">
-    <a href="/documents/" class="btn btn-secondary">Browse Documents</a>
+    <a href="/documents/" class="btn btn-secondary">Browse Library</a>
     <a href="/documents/upload/" class="btn btn-primary">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
       <span>Upload Document</span>
     </a>
   </div>
@@ -21,102 +21,65 @@
 
 <div id="dashboard-alert"></div>
 
-<!-- KPI Summary Grid -->
-<section class="stats-grid" aria-label="Key metrics">
-  <div class="stat-card">
-    <div class="stat-card-top">
-      <span class="stat-label">Total Documents</span>
-      <span class="stat-icon">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
-      </span>
+<!-- Prominent Document Retrieval Search Strip -->
+<section class="dash-search-strip" aria-label="Quick document search">
+  <form id="dash-search-form" class="dash-search-form" role="search">
+    <div class="input-with-icon dash-search-input-wrap">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input
+        type="search"
+        id="dash-search-input"
+        class="input"
+        placeholder="Search documents by title or description..."
+        aria-label="Search documents"
+      >
     </div>
-    <div class="stat-value" id="stat-total-docs">—</div>
-    <div class="stat-meta">Active non-deleted files</div>
-  </div>
+    <div class="search-mode-toggle" role="group" aria-label="Search mode">
+      <button type="button" class="search-mode-btn active" data-dash-mode="search">Title &amp; description</button>
+      <button type="button" class="search-mode-btn" data-dash-mode="fulltext">Full-text</button>
+    </div>
+    <button type="submit" class="btn btn-primary">Search</button>
+  </form>
+</section>
 
-  <div class="stat-card">
-    <div class="stat-card-top">
-      <span class="stat-label">Categories</span>
-      <span class="stat-icon is-neutral">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-      </span>
-    </div>
-    <div class="stat-value" id="stat-total-categories">—</div>
-    <div class="stat-meta" id="stat-tags-meta">Document organization</div>
+<!-- Compact Hairline Ledger Strip (Genuine Backend Counts Only) -->
+<section class="ledger-strip" aria-label="Workspace counts">
+  <div class="ledger-item">
+    <span class="ledger-label">Active Documents</span>
+    <span class="ledger-value" id="stat-total-docs">—</span>
   </div>
-
-  <div class="stat-card">
-    <div class="stat-card-top">
-      <span class="stat-label">Total Views</span>
-      <span class="stat-icon is-warning">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-      </span>
-    </div>
-    <div class="stat-value" id="stat-total-views">—</div>
-    <div class="stat-meta">Logged document views</div>
+  <div class="ledger-item">
+    <span class="ledger-label">Categories</span>
+    <span class="ledger-value" id="stat-total-categories">—</span>
   </div>
-
-  <div class="stat-card">
-    <div class="stat-card-top">
-      <span class="stat-label">Total Downloads</span>
-      <span class="stat-icon is-success">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-      </span>
-    </div>
-    <div class="stat-value" id="stat-total-downloads">—</div>
-    <div class="stat-meta">Logged file downloads</div>
+  <div class="ledger-item">
+    <span class="ledger-label">Tags</span>
+    <span class="ledger-value" id="stat-total-tags">—</span>
+  </div>
+  <div class="ledger-item ledger-item-link">
+    <a href="/admin-panel/" class="text-sm font-medium hidden" data-admin-only>Access audit log &rarr;</a>
+    <a href="/analytics/" class="text-sm font-medium" data-employee-only>View analytics &rarr;</a>
   </div>
 </section>
 
-<!-- Charts Row -->
-<section class="grid-sidebar-right mb-6">
-  <div class="card">
-    <div class="card-header">
-      <div>
-        <h2 class="card-title">Monthly Upload Trend</h2>
-        <p class="card-subtitle">Active documents added over time</p>
-      </div>
-      <a href="/analytics/" class="text-xs font-medium">View analytics &rarr;</a>
-    </div>
-    <div class="card-body">
-      <div id="chart-monthly-trends" class="chart-container">
-        <div class="page-loading"><span class="spinner spinner-lg"></span></div>
-      </div>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="card-header">
-      <div>
-        <h2 class="card-title">By Category</h2>
-        <p class="card-subtitle">Document distribution</p>
-      </div>
-    </div>
-    <div class="card-body">
-      <div id="chart-category-dist" class="chart-container">
-        <div class="page-loading"><span class="spinner spinner-lg"></span></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- Bottom Row: Recent Documents + Activity / Popular -->
+<!-- Primary Workspace Split: Recent Documents + Real Analytics -->
 <section class="grid-sidebar-right">
+  <!-- Left (Primary): Compact Recent Documents Table -->
   <div class="card">
     <div class="card-header">
       <div>
         <h2 class="card-title">Recent Documents</h2>
-        <p class="card-subtitle">Latest uploads across the workspace</p>
+        <p class="card-subtitle">Most recently added active documents</p>
       </div>
-      <a href="/documents/" class="text-xs font-medium">View all &rarr;</a>
+      <a href="/documents/" class="text-sm font-medium">View all &rarr;</a>
     </div>
     <div class="table-wrap">
       <table class="table">
         <thead>
           <tr>
-            <th>Document</th>
+            <th>Title</th>
             <th>Category</th>
-            <th>Uploaded</th>
+            <th>Added</th>
             <th class="text-right">Action</th>
           </tr>
         </thead>
@@ -125,21 +88,41 @@
     </div>
   </div>
 
-  <div class="card">
-    <div class="card-header">
-      <div>
-        <h2 class="card-title" id="side-activity-title">Top Viewed Documents</h2>
-        <p class="card-subtitle" id="side-activity-subtitle">Most accessed files</p>
+  <!-- Right: Monthly Upload Trend + Category Distribution -->
+  <div class="flex-col gap-6">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Monthly Upload Trend</h2>
+          <p class="card-subtitle">Active documents added per month</p>
+        </div>
+        <a href="/analytics/" class="text-xs font-medium">Analytics &rarr;</a>
       </div>
-      <a href="/admin-panel/" class="text-xs font-medium hidden" data-admin-only>Audit log &rarr;</a>
+      <div class="card-body">
+        <div id="chart-monthly-trends" class="chart-container" style="min-height:190px;">
+          <div class="page-loading"><span class="spinner spinner-lg"></span></div>
+        </div>
+      </div>
     </div>
-    <div id="side-activity-list" class="activity-list">
-      <div class="page-loading"><span class="spinner spinner-lg"></span></div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Documents by Category</h2>
+          <p class="card-subtitle">Distribution across active files</p>
+        </div>
+        <a href="/categories/" class="text-xs font-medium">Browse &rarr;</a>
+      </div>
+      <div class="card-body">
+        <div id="chart-category-dist">
+          <div class="page-loading"><span class="spinner spinner-lg"></span></div>
+        </div>
+      </div>
     </div>
   </div>
 </section>
 {% endblock %}
 
 {% block extra_js %}
-<script src="{% static 'js/pages/dashboard.js' %}"></script>
+<script src="{% static 'js/pages/dashboard.js' %}?v=2"></script>
 {% endblock %}

@@ -175,20 +175,19 @@
         return `
           <tr>
             <td>
-              <a href="/documents/${doc.id}/" class="table-title-cell" style="color:var(--text-primary);">
-                <span class="table-doc-icon">${window.UI.ICONS.fileText}</span>
-                <span style="min-width:0;">
-                  <span class="font-medium truncate" style="display:block;max-width:300px;">${window.UI.escapeHtml(doc.title)}</span>
-                  <span class="text-xs text-muted truncate" style="display:block;max-width:300px;">${window.UI.escapeHtml(doc.description || "No description")}</span>
-                </span>
+              <a href="/documents/${doc.id}/" class="font-medium truncate" style="display:block;max-width:340px;color:var(--text-primary);">
+                ${window.UI.escapeHtml(doc.title)}
               </a>
+              <span class="text-xs text-muted truncate" style="display:block;max-width:340px;margin-top:2px;">
+                ${window.UI.escapeHtml(doc.description || "No description")}
+              </span>
             </td>
-            <td><span class="badge badge-neutral">${window.UI.escapeHtml(catName)}</span></td>
-            <td class="text-xs">${window.UI.formatOwnerLabel(doc.uploaded_by, state.user)}</td>
-            <td class="text-xs text-muted" style="white-space:nowrap;">${window.UI.formatDate(doc.created_at)}</td>
-            <td class="text-xs text-muted" style="white-space:nowrap;">${window.UI.formatRelativeTime(doc.updated_at)}</td>
+            <td class="text-sm text-secondary" style="white-space:nowrap;">${window.UI.escapeHtml(catName)}</td>
+            <td class="text-sm text-secondary" style="white-space:nowrap;">${window.UI.formatOwnerLabel(doc.uploaded_by, state.user)}</td>
+            <td class="text-xs text-muted tabular-nums" style="white-space:nowrap;">${window.UI.formatDate(doc.created_at)}</td>
+            <td class="text-xs text-muted tabular-nums" style="white-space:nowrap;">${window.UI.formatRelativeTime(doc.updated_at)}</td>
             <td class="text-right" style="white-space:nowrap;">
-              <a href="/documents/${doc.id}/" class="btn btn-ghost btn-sm" title="View document details">View</a>
+              <a href="/documents/${doc.id}/" class="text-sm font-medium" style="margin-right:${canManage ? "10px" : "0"};">Open</a>
               ${
                 canManage
                   ? `<button type="button" class="btn btn-ghost btn-icon btn-sm text-danger" data-delete-doc="${doc.id}" data-doc-title="${window.UI.escapeHtml(doc.title)}" title="Delete document" aria-label="Delete document">${window.UI.ICONS.trash}</button>`
@@ -225,11 +224,15 @@
 
   function renderPagination(currentCount) {
     const info = document.getElementById("pagination-info");
+    const countMeta = document.getElementById("library-result-count");
     const indicator = document.getElementById("page-indicator");
     const prevBtn = document.getElementById("page-prev-btn");
     const nextBtn = document.getElementById("page-next-btn");
 
     const totalPages = Math.max(1, Math.ceil(state.totalCount / state.pageSize));
+    if (countMeta) {
+      countMeta.textContent = `${state.totalCount} result${state.totalCount === 1 ? "" : "s"}`;
+    }
     if (state.totalCount === 0) {
       info.textContent = "Showing 0 documents";
     } else {

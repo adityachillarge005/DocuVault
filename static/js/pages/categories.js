@@ -14,7 +14,7 @@
   };
 
   function renderGrid() {
-    const grid = document.getElementById("categories-grid");
+    const tbody = document.getElementById("categories-tbody");
     const countLabel = document.getElementById("categories-count-label");
 
     const q = state.filterText.toLowerCase();
@@ -28,70 +28,73 @@
     countLabel.textContent = `${filtered.length} of ${state.categories.length} categories`;
 
     if (filtered.length === 0) {
-      grid.innerHTML = `
-        <div class="card" style="grid-column:1 / -1;">
-          ${window.UI.renderEmptyState({
-            icon: "folder",
-            title: state.filterText ? "No matching categories" : "No categories yet",
-            description: state.filterText
-              ? "Try a different filter keyword."
-              : state.isAdmin
-              ? "Create your first category to start organizing documents."
-              : "Ask an administrator to create document categories.",
-            actionHtml:
-              !state.filterText && state.isAdmin
-                ? '<button type="button" class="btn btn-primary btn-sm" id="empty-create-cat">New Category</button>'
-                : "",
-          })}
-        </div>
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="5">
+            ${window.UI.renderEmptyState({
+              icon: "folder",
+              title: state.filterText ? "No matching categories" : "No categories yet",
+              description: state.filterText
+                ? "Try a different filter keyword."
+                : state.isAdmin
+                ? "Create your first category to start organizing documents."
+                : "Ask an administrator to create document categories.",
+              actionHtml:
+                !state.filterText && state.isAdmin
+                  ? '<button type="button" class="btn btn-primary btn-sm" id="empty-create-cat">New Category</button>'
+                  : "",
+            })}
+          </td>
+        </tr>
       `;
       const btn = document.getElementById("empty-create-cat");
       if (btn) btn.addEventListener("click", () => openCategoryModal(null));
       return;
     }
 
-    grid.innerHTML = filtered
+    tbody.innerHTML = filtered
       .map((cat) => {
         const count = state.docCountsByName.get(cat.name) || 0;
         return `
-          <article class="entity-card">
-            <div class="entity-card-header">
-              <div class="flex items-center gap-3" style="min-width:0;">
-                <span class="entity-icon">${window.UI.ICONS.folder}</span>
-                <div style="min-width:0;">
-                  <h3 class="entity-card-title truncate">${window.UI.escapeHtml(cat.name)}</h3>
-                  <span class="text-xs text-muted">${count} document${count === 1 ? "" : "s"}</span>
-                </div>
-              </div>
+          <tr>
+            <td>
+              <a href="/documents/?category=${cat.id}" class="font-medium" style="color:var(--text-primary);">
+                ${window.UI.escapeHtml(cat.name)}
+              </a>
+            </td>
+            <td class="text-sm text-secondary">
+              <span class="truncate" style="display:block;max-width:420px;">${window.UI.escapeHtml(cat.description || "—")}</span>
+            </td>
+            <td class="text-right tabular-nums text-sm" style="color:var(--text-primary);font-weight:500;">
+              ${count}
+            </td>
+            <td class="text-xs text-muted tabular-nums" style="white-space:nowrap;">
+              ${window.UI.formatDate(cat.created_at)}
+            </td>
+            <td class="text-right" style="white-space:nowrap;">
+              <a href="/documents/?category=${cat.id}" class="text-sm font-medium" style="margin-right:${state.isAdmin ? "10px" : "0"};">Browse</a>
               ${
                 state.isAdmin
                   ? `
-                    <div class="flex items-center gap-1">
-                      <button type="button" class="btn btn-ghost btn-icon btn-sm" data-edit-cat="${cat.id}" title="Edit category" aria-label="Edit category">${window.UI.ICONS.edit}</button>
-                      <button type="button" class="btn btn-ghost btn-icon btn-sm text-danger" data-delete-cat="${cat.id}" title="Delete category" aria-label="Delete category">${window.UI.ICONS.trash}</button>
-                    </div>
+                    <button type="button" class="btn btn-ghost btn-sm" data-edit-cat="${cat.id}">Edit</button>
+                    <button type="button" class="btn btn-ghost btn-icon btn-sm text-danger" data-delete-cat="${cat.id}" title="Delete category" aria-label="Delete category">${window.UI.ICONS.trash}</button>
                   `
                   : ""
               }
-            </div>
-            <p class="entity-card-desc">${window.UI.escapeHtml(cat.description || "No description provided.")}</p>
-            <div class="entity-card-footer">
-              <span>Created ${window.UI.formatDate(cat.created_at)}</span>
-              <a href="/documents/?category=${cat.id}" class="font-medium">Browse &rarr;</a>
-            </div>
-          </article>
+            </td>
+          </tr>
         `;
       })
       .join("");
 
-    grid.querySelectorAll("[data-edit-cat]").forEach((btn) => {
+    tbody.querySelectorAll("[data-edit-cat]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const cat = state.categories.find((c) => Number(c.id) === Number(btn.dataset.editCat));
         if (cat) openCategoryModal(cat);
       });
     });
 
-    grid.querySelectorAll("[data-delete-cat]").forEach((btn) => {
+    tbody.querySelectorAll("[data-delete-cat]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const cat = state.categories.find((c) => Number(c.id) === Number(btn.dataset.deleteCat));
         if (cat) confirmDeleteCategory(cat);

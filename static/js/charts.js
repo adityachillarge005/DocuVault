@@ -6,14 +6,14 @@
   "use strict";
 
   const PALETTE = [
-    "#2563eb", // Brand Blue
-    "#059669", // Emerald
-    "#d97706", // Amber
-    "#475569", // Slate
-    "#0284c7", // Sky
-    "#7c3aed", // Violet
-    "#dc2626", // Red
-    "#0d9488", // Teal
+    "#2457C5", // Accent cobalt
+    "#23845B", // Success green
+    "#A66A16", // Warning amber
+    "#66717D", // Neutral slate
+    "#1948AA", // Deep cobalt
+    "#89939E", // Muted slate
+    "#C23B42", // Danger red
+    "#3B6CD4", // Soft cobalt
   ];
 
   let tooltipEl = null;
@@ -97,7 +97,7 @@
           y1: y,
           x2: width - pad.right,
           y2: y,
-          stroke: "#e2e8f0",
+          stroke: "#E1E5E9",
           "stroke-dasharray": i === 0 ? "" : "4 4",
         })
       );
@@ -105,7 +105,7 @@
         x: pad.left - 10,
         y: y + 4,
         "text-anchor": "end",
-        fill: "#64748b",
+        fill: "#66717D",
         "font-size": "11",
       });
       label.textContent = String(val);
@@ -130,7 +130,7 @@
       svg.appendChild(
         svgEl("path", {
           d: areaPath,
-          fill: "rgba(37, 99, 235, 0.08)",
+          fill: "rgba(36, 87, 197, 0.06)",
         })
       );
 
@@ -139,8 +139,8 @@
         svgEl("path", {
           d: linePath,
           fill: "none",
-          stroke: "#2563eb",
-          "stroke-width": "2.5",
+          stroke: "#2457C5",
+          "stroke-width": "2",
           "stroke-linecap": "round",
           "stroke-linejoin": "round",
         })
@@ -155,7 +155,7 @@
           x: p.x,
           y: height - 12,
           "text-anchor": "middle",
-          fill: "#64748b",
+          fill: "#66717D",
           "font-size": "11",
         });
         text.textContent = p.label;
@@ -167,8 +167,8 @@
         cy: p.y,
         r: "4.5",
         fill: "#ffffff",
-        stroke: "#2563eb",
-        "stroke-width": "2.5",
+        stroke: "#2457C5",
+        "stroke-width": "2",
         style: "cursor:pointer;",
       });
       dot.addEventListener("mouseenter", (e) => {
@@ -223,7 +223,7 @@
           y1: y,
           x2: width - pad.right,
           y2: y,
-          stroke: "#e2e8f0",
+          stroke: "#E1E5E9",
           "stroke-dasharray": i === 0 ? "" : "4 4",
         })
       );
@@ -231,7 +231,7 @@
         x: pad.left - 8,
         y: y + 4,
         "text-anchor": "end",
-        fill: "#64748b",
+        fill: "#66717D",
         "font-size": "11",
       });
       label.textContent = String(val);
@@ -273,7 +273,7 @@
         x: x + barW / 2,
         y: height - 14,
         "text-anchor": "middle",
-        fill: "#64748b",
+        fill: "#66717D",
         "font-size": "11",
       });
       xLabel.textContent = truncated;
@@ -346,7 +346,7 @@
       x: size / 2,
       y: size / 2 + 2,
       "text-anchor": "middle",
-      fill: "#0f172a",
+      fill: "#17212B",
       "font-size": "24",
       "font-weight": "700",
     });

@@ -1,65 +1,69 @@
 /**
- * DocuVault App Shell Bootstrap
- * Wires sidebar drawer, active nav state, global search redirect, and logout button.
+ * DocuVault App Shell Bootstrap (Presentation-only navigation behavior)
+ * Wires responsive top navigation dropdown, active underline link state, and logout action.
  */
 (function (global) {
   "use strict";
 
-  function initSidebar() {
-    const sidebar = document.getElementById("app-sidebar");
-    const overlay = document.getElementById("sidebar-overlay");
+  function initTopNav() {
     const toggleBtn = document.getElementById("mobile-menu-btn");
-    const closeBtn = document.getElementById("sidebar-close-btn");
+    const mobilePanel = document.getElementById("mobile-nav-panel");
 
-    const close = () => {
-      if (sidebar) sidebar.classList.remove("is-open");
-      if (overlay) overlay.classList.remove("is-open");
-    };
+    if (toggleBtn && mobilePanel) {
+      const setOpen = (open) => {
+        mobilePanel.classList.toggle("is-open", open);
+        toggleBtn.setAttribute("aria-expanded", String(open));
+      };
 
-    if (toggleBtn) {
-      toggleBtn.addEventListener("click", () => {
-        if (sidebar) sidebar.classList.toggle("is-open");
-        if (overlay) overlay.classList.toggle("is-open");
+      toggleBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const isOpen = mobilePanel.classList.contains("is-open");
+        setOpen(!isOpen);
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!mobilePanel.contains(e.target) && !toggleBtn.contains(e.target)) {
+          setOpen(false);
+        }
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") setOpen(false);
+      });
+
+      window.addEventListener("resize", () => {
+        if (window.innerWidth > 820) setOpen(false);
       });
     }
-    if (overlay) overlay.addEventListener("click", close);
-    if (closeBtn) closeBtn.addEventListener("click", close);
 
-    // Highlight active route in sidebar using exact or longest matching prefix
+    // Highlight active route using exact match or longest matching prefix
     const currentPath = window.location.pathname;
-    const links = Array.from(document.querySelectorAll(".sidebar-nav .nav-link"));
-    let bestMatch = null;
-    let bestLen = -1;
+    const navGroups = [
+      Array.from(document.querySelectorAll(".topnav-links .topnav-link")),
+      Array.from(document.querySelectorAll(".mobile-nav-links .mobile-nav-link")),
+    ];
 
-    links.forEach((link) => {
-      link.classList.remove("active");
-      const href = link.getAttribute("href") || "";
-      const exact = link.dataset.navExact === "true";
-      if (currentPath === href) {
-        bestMatch = link;
-        bestLen = Infinity;
-      } else if (!exact && href !== "/" && currentPath.startsWith(href) && href.length > bestLen) {
-        bestMatch = link;
-        bestLen = href.length;
+    navGroups.forEach((links) => {
+      let bestMatch = null;
+      let bestLen = -1;
+
+      links.forEach((link) => {
+        link.classList.remove("active");
+        const href = link.getAttribute("href") || "";
+        const exact = link.dataset.navExact === "true";
+        if (currentPath === href) {
+          bestMatch = link;
+          bestLen = Infinity;
+        } else if (!exact && href !== "/" && currentPath.startsWith(href) && href.length > bestLen) {
+          bestMatch = link;
+          bestLen = href.length;
+        }
+      });
+
+      if (bestMatch) {
+        bestMatch.classList.add("active");
+        bestMatch.setAttribute("aria-current", "page");
       }
-    });
-
-    if (bestMatch) bestMatch.classList.add("active");
-  }
-
-  function initGlobalSearch() {
-    const form = document.getElementById("topbar-search-form");
-    const input = document.getElementById("topbar-search-input");
-    if (!form || !input) return;
-
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const q = input.value.trim();
-      if (!q) {
-        window.location.href = "/documents/";
-        return;
-      }
-      window.location.href = `/documents/?search=${encodeURIComponent(q)}`;
     });
   }
 
@@ -67,10 +71,10 @@
     document.querySelectorAll("[data-logout-btn]").forEach((btn) => {
       btn.addEventListener("click", async () => {
         const confirmed = await global.UI.confirmDialog({
-          title: "Sign out of DocuVault",
-          message: "Your current session will be closed and your refresh token will be revoked.",
+          title: "Sign out",
+          message: "Your current session will end and your refresh token will be revoked.",
           confirmText: "Sign out",
-          cancelText: "Stay signed in",
+          cancelText: "Cancel",
         });
         if (confirmed) {
           global.Auth.logout();
@@ -80,9 +84,8 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
-    if (!document.getElementById("app-sidebar")) return;
-    initSidebar();
-    initGlobalSearch();
+    if (!document.getElementById("app-topnav")) return;
+    initTopNav();
     initLogout();
   });
 })(window);

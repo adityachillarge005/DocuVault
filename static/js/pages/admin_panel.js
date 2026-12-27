@@ -134,7 +134,6 @@
       document.getElementById("adm-total-logs").textContent = state.allLogs.length.toLocaleString();
       document.getElementById("adm-view-logs").textContent = viewCount.toLocaleString();
       document.getElementById("adm-download-logs").textContent = downloadCount.toLocaleString();
-      document.getElementById("adm-taxonomy-count").textContent = String(catCount + tagCount);
       document.getElementById("adm-taxonomy-meta").textContent = `${catCount} categories · ${tagCount} tags`;
 
       applyFilters();

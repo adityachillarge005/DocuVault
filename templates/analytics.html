@@ -8,72 +8,34 @@
 <div class="page-header">
   <div>
     <h1 class="page-title">Analytics</h1>
-    <p class="page-subtitle">Usage insights, upload trends, contributor activity, and top accessed documents.</p>
+    <p class="page-subtitle">Document volume, upload trends, contributor counts, and access leaderboards.</p>
   </div>
   <div class="page-actions">
-    <button type="button" id="btn-refresh-analytics" class="btn btn-secondary">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-      <span>Refresh</span>
-    </button>
+    <button type="button" id="btn-refresh-analytics" class="btn btn-secondary">Refresh</button>
   </div>
 </div>
 
 <div id="analytics-alert"></div>
 
-<!-- KPI Row -->
-<section class="stats-grid">
-  <div class="stat-card">
-    <div class="stat-card-top">
-      <span class="stat-label">Active Documents</span>
-      <span class="stat-icon">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
-      </span>
-    </div>
-    <div class="stat-value" id="an-total-docs">—</div>
-    <div class="stat-meta">Excluding soft-deleted files</div>
+<!-- Hairline Ledger Strip (Only Genuine Backend-Supported Summary Metrics) -->
+<section class="ledger-strip ledger-strip-2" aria-label="Analytics summary">
+  <div class="ledger-item">
+    <span class="ledger-label">Active Documents</span>
+    <span class="ledger-value" id="an-total-docs">—</span>
   </div>
-
-  <div class="stat-card">
-    <div class="stat-card-top">
-      <span class="stat-label">Populated Categories</span>
-      <span class="stat-icon is-neutral">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-      </span>
-    </div>
-    <div class="stat-value" id="an-active-cats">—</div>
-    <div class="stat-meta">Categories with documents</div>
-  </div>
-
-  <div class="stat-card">
-    <div class="stat-card-top">
-      <span class="stat-label">Total Views</span>
-      <span class="stat-icon is-warning">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-      </span>
-    </div>
-    <div class="stat-value" id="an-total-views">—</div>
-    <div class="stat-meta">Cumulative VIEW events</div>
-  </div>
-
-  <div class="stat-card">
-    <div class="stat-card-top">
-      <span class="stat-label">Total Downloads</span>
-      <span class="stat-icon is-success">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-      </span>
-    </div>
-    <div class="stat-value" id="an-total-downloads">—</div>
-    <div class="stat-meta">Cumulative DOWNLOAD events</div>
+  <div class="ledger-item">
+    <span class="ledger-label">Categories with Documents</span>
+    <span class="ledger-value" id="an-active-cats">—</span>
   </div>
 </section>
 
-<!-- Charts Row 1 -->
-<section class="grid-2 mb-6">
+<!-- Monthly Upload Trends + Documents by Uploader -->
+<section class="grid-sidebar-right mb-6">
   <div class="card">
     <div class="card-header">
       <div>
-        <h2 class="card-title">Monthly Upload Trends</h2>
-        <p class="card-subtitle">Documents created per month</p>
+        <h2 class="card-title">Monthly Document Uploads</h2>
+        <p class="card-subtitle">Active documents created per month</p>
       </div>
     </div>
     <div class="card-body">
@@ -86,50 +48,34 @@
   <div class="card">
     <div class="card-header">
       <div>
-        <h2 class="card-title">Documents by Category</h2>
-        <p class="card-subtitle">Share of active documents</p>
+        <h2 class="card-title">Category Distribution</h2>
+        <p class="card-subtitle">Documents per category</p>
       </div>
     </div>
     <div class="card-body">
-      <div id="an-chart-category" class="chart-container">
+      <div id="an-chart-category">
         <div class="page-loading"><span class="spinner spinner-lg"></span></div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- Charts Row 2: Active Contributors + Category Bar Chart -->
-<section class="grid-2 mb-6">
-  <div class="card">
-    <div class="card-header">
-      <div>
-        <h2 class="card-title">Most Active Contributors</h2>
-        <p class="card-subtitle">Users ranked by active uploaded documents</p>
-      </div>
-    </div>
-    <div class="card-body">
-      <div id="an-chart-contributors">
-        <div class="page-loading"><span class="spinner spinner-lg"></span></div>
-      </div>
+<!-- Documents by Uploader -->
+<section class="card mb-6">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Documents by Uploader</h2>
+      <p class="card-subtitle">Active uploaded document count per user</p>
     </div>
   </div>
-
-  <div class="card">
-    <div class="card-header">
-      <div>
-        <h2 class="card-title">Category Volume Comparison</h2>
-        <p class="card-subtitle">Document count per category</p>
-      </div>
-    </div>
-    <div class="card-body">
-      <div id="an-chart-category-bars" class="chart-container">
-        <div class="page-loading"><span class="spinner spinner-lg"></span></div>
-      </div>
+  <div class="card-body">
+    <div id="an-chart-contributors">
+      <div class="page-loading"><span class="spinner spinner-lg"></span></div>
     </div>
   </div>
 </section>
 
-<!-- Leaderboards Row -->
+<!-- Access Leaderboards -->
 <section class="grid-2">
   <div class="card">
     <div class="card-header">
@@ -176,5 +122,5 @@
 {% endblock %}
 
 {% block extra_js %}
-<script src="{% static 'js/pages/analytics.js' %}"></script>
+<script src="{% static 'js/pages/analytics.js' %}?v=2"></script>
 {% endblock %}

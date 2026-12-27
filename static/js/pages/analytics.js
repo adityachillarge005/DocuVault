@@ -1,6 +1,7 @@
 /**
  * DocuVault Analytics Controller
- * Visualizes data from all 6 real /api/analytics/ endpoints using Vanilla SVG charts.
+ * Displays only genuine backend-supported analytics without synthesized totals
+ * or redundant duplicate charts.
  */
 (function () {
   "use strict";
@@ -25,13 +26,13 @@
       .map(
         (row, idx) => `
           <tr>
-            <td class="text-xs font-semibold text-muted" style="width:48px;">${idx + 1}</td>
+            <td class="text-xs font-medium text-muted tabular-nums" style="width:44px;">${idx + 1}</td>
             <td>
               <a href="/documents/${row.document_id}/" class="font-medium truncate" style="display:block;max-width:340px;color:var(--text-primary);">
                 ${window.UI.escapeHtml(row.document__title || `Document #${row.document_id}`)}
               </a>
             </td>
-            <td class="text-right font-semibold" style="color:var(--text-primary);">
+            <td class="text-right font-semibold tabular-nums" style="color:var(--text-primary);">
               ${Number(row[countKey] || 0).toLocaleString()}
             </td>
           </tr>
@@ -70,16 +71,8 @@
       const downloadedRows = downloadedRes?.document_download_based_count || [];
       const monthlyRows = monthlyRes?.monthly_trends_documents || [];
 
-      const totalViews = viewedRows.reduce((acc, r) => acc + (Number(r.view_count) || 0), 0);
-      const totalDownloads = downloadedRows.reduce(
-        (acc, r) => acc + (Number(r.download_count) || 0),
-        0
-      );
-
       document.getElementById("an-total-docs").textContent = Number(totalDocs).toLocaleString();
       document.getElementById("an-active-cats").textContent = String(catRows.length);
-      document.getElementById("an-total-views").textContent = totalViews.toLocaleString();
-      document.getElementById("an-total-downloads").textContent = totalDownloads.toLocaleString();
 
       window.Charts.renderLineChart(
         document.getElementById("an-chart-monthly"),
@@ -90,13 +83,17 @@
         { emptyMessage: "No monthly upload trend data yet." }
       );
 
-      window.Charts.renderDonutChart(
+      window.Charts.renderHorizontalBars(
         document.getElementById("an-chart-category"),
         catRows.map((r) => ({
           label: r.category__name || "Uncategorized",
           value: r.doc_count,
         })),
-        { centerLabel: "Docs", emptyMessage: "No categorized documents yet." }
+        {
+          unit: "docs",
+          singleColor: "#2457C5",
+          emptyMessage: "No categorized documents yet.",
+        }
       );
 
       window.Charts.renderHorizontalBars(
@@ -105,16 +102,11 @@
           label: r.uploaded_by__username || "Unknown",
           value: r.active_count,
         })),
-        { unit: "docs", emptyMessage: "No contributor activity yet." }
-      );
-
-      window.Charts.renderBarChart(
-        document.getElementById("an-chart-category-bars"),
-        catRows.map((r) => ({
-          label: r.category__name || "Uncategorized",
-          value: r.doc_count,
-        })),
-        { emptyMessage: "No category volume data yet." }
+        {
+          unit: "docs",
+          singleColor: "#2457C5",
+          emptyMessage: "No uploader activity yet.",
+        }
       );
 
       renderLeaderboard("an-most-viewed-tbody", viewedRows, "view_count", "Views");

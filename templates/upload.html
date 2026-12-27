@@ -5,27 +5,21 @@
 {% block page_id %}upload{% endblock %}
 
 {% block content %}
-<div class="breadcrumb">
-  <a href="/documents/">Documents</a>
-  <span>/</span>
-  <span>Upload</span>
-</div>
-
-<div class="page-header">
-  <div>
-    <h1 class="page-title">Upload Document</h1>
-    <p class="page-subtitle">Add a PDF, DOCX, or TXT file. Text is automatically extracted for full-text search.</p>
+<div class="single-col-page">
+  <div class="breadcrumb">
+    <a href="/documents/">Documents</a>
+    <span>/</span>
+    <span>Upload</span>
   </div>
-</div>
 
-<div class="grid-sidebar-right">
-  <div class="card">
-    <div class="card-header">
-      <div>
-        <h2 class="card-title">Document Details</h2>
-        <p class="card-subtitle">Version 1 will be created automatically upon upload.</p>
-      </div>
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Upload Document</h1>
+      <p class="page-subtitle">Supported formats: PDF, DOCX, and TXT (UTF-8).</p>
     </div>
+  </div>
+
+  <div class="card">
     <div class="card-body">
       <div id="upload-alert"></div>
 
@@ -57,7 +51,7 @@
             name="description"
             class="textarea"
             rows="4"
-            placeholder="Brief summary to help teammates find this document..."
+            placeholder="Optional summary to help teammates find this document..."
           ></textarea>
         </div>
 
@@ -73,10 +67,10 @@
               required
             >
             <div class="dropzone-icon">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
             </div>
-            <div class="dropzone-title">Drop your file here, or click to browse</div>
-            <div class="dropzone-hint">Supported formats: PDF, DOCX, TXT (UTF-8)</div>
+            <div class="dropzone-title">Drop file here or click to browse</div>
+            <div class="dropzone-hint">PDF, DOCX, or TXT &middot; Creates version 1 automatically</div>
           </div>
           <div id="selected-file-preview" class="hidden"></div>
         </div>
@@ -86,51 +80,18 @@
           <div id="upload-tags-list" class="flex flex-wrap gap-2">
             <span class="text-xs text-muted">Loading tags...</span>
           </div>
-          <span class="form-hint">Selected tags will be assigned right after the document is created.</span>
         </div>
 
-        <div class="flex items-center justify-end gap-2 mt-6">
+        <div class="flex items-center justify-end gap-2 mt-6" style="padding-top:var(--space-4);border-top:1px solid var(--border-light);">
           <a href="/documents/" class="btn btn-secondary">Cancel</a>
-          <button type="submit" id="upload-submit" class="btn btn-primary">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-            <span>Upload Document</span>
-          </button>
+          <button type="submit" id="upload-submit" class="btn btn-primary">Upload Document</button>
         </div>
       </form>
-    </div>
-  </div>
-
-  <!-- Helpful Guidance Sidebar Card -->
-  <div class="card">
-    <div class="card-header">
-      <h2 class="card-title">Upload Guidelines</h2>
-    </div>
-    <div class="card-body flex-col gap-4">
-      <div>
-        <div class="font-semibold text-sm mb-1">Automatic Text Indexing</div>
-        <p class="text-xs text-muted" style="line-height:1.5;">
-          DocuVault extracts text from PDF, DOCX (paragraphs and tables), and UTF-8 TXT files so they appear immediately in PostgreSQL full-text search.
-        </p>
-      </div>
-      <div>
-        <div class="font-semibold text-sm mb-1">Supported Extensions</div>
-        <div class="flex gap-2 mt-2">
-          <span class="badge badge-pdf">.PDF</span>
-          <span class="badge badge-docx">.DOCX</span>
-          <span class="badge badge-text">.TXT</span>
-        </div>
-      </div>
-      <div>
-        <div class="font-semibold text-sm mb-1">Version Control</div>
-        <p class="text-xs text-muted" style="line-height:1.5;">
-          Need to update an existing document? Open its detail page and upload a new version instead of creating a duplicate entry.
-        </p>
-      </div>
     </div>
   </div>
 </div>
 {% endblock %}
 
 {% block extra_js %}
-<script src="{% static 'js/pages/upload.js' %}"></script>
+<script src="{% static 'js/pages/upload.js' %}?v=2"></script>
 {% endblock %}

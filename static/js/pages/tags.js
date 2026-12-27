@@ -50,14 +50,9 @@
       .map(
         (tag) => `
           <tr>
-            <td>
-              <span class="tag-chip">
-                <span style="color:var(--brand-600);display:inline-flex;">${window.UI.ICONS.tag}</span>
-                <span>${window.UI.escapeHtml(tag.name)}</span>
-              </span>
-            </td>
+            <td class="font-medium" style="color:var(--text-primary);">${window.UI.escapeHtml(tag.name)}</td>
             <td class="text-mono text-xs text-muted">#${tag.id}</td>
-            <td class="text-xs text-muted">${window.UI.formatDate(tag.created_at, true)}</td>
+            <td class="text-xs text-muted tabular-nums">${window.UI.formatDate(tag.created_at, true)}</td>
             ${
               state.isAdmin
                 ? `
