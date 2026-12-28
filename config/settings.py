@@ -177,3 +177,7 @@ SIMPLE_JWT={
     'ACCESS_TOKEN_LIFETIME':timedelta(minutes=5),
     'REFRESH_TOKEN_LIFETIME':timedelta(days=1)
 }
+
+# Upload safety limits (configurable via environment variables)
+MAX_UPLOAD_FILE_SIZE_MB = int(os.getenv("MAX_UPLOAD_FILE_SIZE_MB", "5"))
+MAX_DOCS_PER_USER = int(os.getenv("MAX_DOCS_PER_USER", "10"))

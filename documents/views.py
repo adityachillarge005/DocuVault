@@ -6,6 +6,7 @@ from .models import Document
 from .serializers import DocumentSerializer
 from rest_framework.views import APIView
 from rest_framework import status
+from django.conf import settings
 from django.utils import timezone
 from django.shortcuts import get_object_or_404
 from rest_framework.parsers import MultiPartParser,FormParser
@@ -133,6 +134,33 @@ class DeleteDocumentView(APIView):
         )    
 
 
+def _check_upload_limits(user, uploaded_file, check_doc_count=False):
+    max_mb = getattr(settings, "MAX_UPLOAD_FILE_SIZE_MB", 5)
+    max_bytes = max_mb * 1024 * 1024
+    if uploaded_file.size > max_bytes:
+        return Response(
+            {"error": f"File exceeds the maximum allowed size of {max_mb} MB."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    if check_doc_count and user.role != User.Role.ADMIN:
+        max_docs = getattr(settings, "MAX_DOCS_PER_USER", 10)
+        current_count = Document.objects.filter(
+            uploaded_by=user, is_deleted=False
+        ).count()
+        if current_count >= max_docs:
+            return Response(
+                {
+                    "error": (
+                        f"Upload limit reached. Each user can store up to "
+                        f"{max_docs} active documents."
+                    )
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+    return None
+
+
 class DocumentUploadView(APIView):
     permission_classes  = [IsEmployee]
     parser_classes = [MultiPartParser,FormParser]
@@ -151,6 +179,10 @@ class DocumentUploadView(APIView):
 
         if file_extension not in ['PDF', 'DOCX', 'TXT']:
             raise serializers.ValidationError("Unsupported file type")
+
+        limit_error = _check_upload_limits(request.user, uploaded_file, check_doc_count=True)
+        if limit_error:
+            return limit_error
 
         if file_extension == 'TXT':
             file_type = 'TEXT'
@@ -266,6 +298,10 @@ class DocumentVersionHistoryView(APIView):
 
             if file_extension not in ['PDF', 'DOCX', 'TXT']:
                 raise serializers.ValidationError("Unsupported file type")
+
+            limit_error = _check_upload_limits(request.user, uploaded_file, check_doc_count=False)
+            if limit_error:
+                return limit_error
 
             file_type = 'TEXT' if file_extension == 'TXT' else file_extension
             file_size = uploaded_file.size
